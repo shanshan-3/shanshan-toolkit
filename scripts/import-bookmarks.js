@@ -111,6 +111,11 @@ function importBookmarks({ inputPath, curationPath, outPath, reviewPath }) {
   const overrides = curation.resources || {};
   const privateFolders = new Set((curation.privateFolders || []).map((f) => String(f).toLowerCase()));
 
+  const previous = outPath && fs.existsSync(outPath)
+    ? JSON.parse(fs.readFileSync(outPath, 'utf8')).resources || []
+    : [];
+  const previousByUrl = new Map(previous.map((r) => [r.url, r]));
+
   const entries = parseBookmarks(fs.readFileSync(inputPath, 'utf8'));
   const resources = [];
   const quarantined = [];
@@ -167,7 +172,15 @@ function importBookmarks({ inputPath, curationPath, outPath, reviewPath }) {
       note: override.note || '',
       featured: Boolean(override.featured),
       folder,
+      category: override.category || previousByUrl.get(url)?.category || '',
     });
+  }
+
+  // Links added by hand never appear in a bookmarks export, so carry them over.
+  const handled = new Set([...resources, ...excluded].map((r) => r.url));
+  for (const r of previous) {
+    const byHand = !r.folder?.length || r.folder.includes('Curated');
+    if (byHand && !handled.has(r.url) && overrides[r.url]?.approved !== false) resources.push(r);
   }
 
   const result = { resources, quarantined, excluded };

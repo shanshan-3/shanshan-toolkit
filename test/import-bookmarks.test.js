@@ -144,3 +144,24 @@ test('throws on unrecognized input', () => {
   fs.writeFileSync(input, 'hello world');
   assert.throws(() => importBookmarks({ inputPath: input, curationPath: writeCuration(dir) }));
 });
+
+test('re-import keeps categories and hand-added links, and drops removed bookmarks', () => {
+  const dir = fixtureDir();
+  const input = path.join(dir, 'bookmarks.html');
+  fs.writeFileSync(input, HTML);
+  const outPath = path.join(dir, 'resources.json');
+  const mdn = 'https://developer.mozilla.org/en-US/docs/Web';
+  const curated = { url: 'https://hand.example/', title: 'Hand', folder: ['Curated'], category: 'Design' };
+  const quarantined = { url: 'https://example.com/random-page', title: 'Loose', folder: [], category: 'AI' };
+  const rejected = { url: 'https://no.example/', title: 'No', folder: ['Curated'], category: 'Design' };
+  const unbookmarked = { url: 'https://gone.example/', title: 'Gone', folder: ['Bookmarks bar'], category: 'Design' };
+  fs.writeFileSync(outPath, JSON.stringify({
+    resources: [{ url: mdn, title: 'MDN', folder: ['Dev'], category: 'Docs' }, curated, quarantined, rejected, unbookmarked],
+  }));
+  const run = (overrides) => importBookmarks({ inputPath: input, curationPath: writeCuration(dir, overrides), outPath }).resources;
+
+  const result = run({ 'https://no.example/': { approved: false } });
+  assert.equal(result[0].category, 'Docs');
+  assert.deepEqual(result.slice(1), [curated, quarantined]);
+  assert.equal(run({ [mdn]: { category: 'Reference' } })[0].category, 'Reference');
+});
