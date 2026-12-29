@@ -5,9 +5,10 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('catalog home renders skills in light-only canvas', async ({ page }) => {
-  await expect(page.getByRole('heading', { name: 'Agent Skills', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Find a skill for the job' })).toBeVisible();
   await expect(page.locator('html')).not.toHaveClass(/dark/);
-  await expect(page.getByText(/^\d+ skills$/)).toBeVisible();
+  await expect(page.getByRole('status')).toHaveText(/^\d+ skills from \d+ sources$/);
+  await expect(page.getByRole('heading', { name: 'ShipKit', exact: true })).toBeVisible();
 });
 
 test('/ focuses search and filters skills', async ({ page }) => {
@@ -40,5 +41,23 @@ test('pack filter narrows catalog and combines with search', async ({ page }) =>
   await page.getByLabel('Filter by pack').selectOption('');
   await page.getByLabel('Filter by topic').selectOption('');
   await expect(page.getByText('antislop', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: /^Show all \d+ skills from mattpocock\/skills$/ }).click();
   await expect(page.getByText('prototype', { exact: true })).toBeVisible();
+});
+
+test('searching puts results under the search box and clearing restores the page', async ({ page }) => {
+  const shipkit = page.getByRole('heading', { name: 'ShipKit', exact: true });
+  await page.getByRole('button', { name: 'code review', exact: true }).click();
+  await expect(page.getByLabel('Search skills')).toHaveValue('code review');
+  await expect(page.getByRole('heading', { name: 'Results' })).toBeInViewport();
+  await expect(page.getByRole('link', { name: 'code-review', exact: true })).toBeVisible();
+  await expect(shipkit).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Clear search' }).click();
+  await expect(shipkit).toBeVisible();
+});
+
+test('no matches shows an empty state', async ({ page }) => {
+  await page.getByLabel('Search skills').fill('zzzz');
+  await expect(page.getByText(/No skills match/)).toBeVisible();
 });

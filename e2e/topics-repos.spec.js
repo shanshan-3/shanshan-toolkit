@@ -14,7 +14,7 @@ test('homepage filters by topic and source repo', async ({ page }) => {
 
 test('topic directory navigates to a topic page', async ({ page }) => {
   await page.goto('/topic');
-  await page.getByRole('link', { name: /Mobile & Expo/ }).click();
+  await page.getByRole('main').getByRole('link', { name: /Mobile & Expo/ }).click();
   await expect(page).toHaveURL(/\/topic\/mobile-expo$/);
   await expect(page.getByRole('heading', { name: 'Mobile & Expo' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'animate-expo' })).toBeVisible();
@@ -28,4 +28,12 @@ test('source repo page shows stars, github link, install command, and skills', a
   await expect(github).toHaveAttribute('href', 'https://github.com/emilkowalski/skills');
   await page.getByRole('link', { name: 'animate-expo' }).click();
   await expect(page).toHaveURL(/\/skills\/animate-expo$/);
+});
+
+test('side panel lists topics and marks the current one', async ({ page }) => {
+  await page.goto('/');
+  const topics = page.getByRole('navigation', { name: 'Topics' });
+  await topics.getByRole('link', { name: /Writing & Copy/ }).click();
+  await expect(page).toHaveURL(/\/topic\/writing-copy$/);
+  await expect(topics.getByRole('link', { name: /Writing & Copy/ })).toHaveAttribute('aria-current', 'page');
 });

@@ -6,6 +6,7 @@ test.beforeEach(async ({ context }) => {
 
 test('skill card links to detail page', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: /^Show all \d+ skills from emilkowalski\/skills$/ }).click();
   await page.getByRole('link', { name: 'animate-expo' }).click();
   await expect(page).toHaveURL(/\/skills\/animate-expo$/);
 });
