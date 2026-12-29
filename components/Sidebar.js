@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import CopyButton from './CopyButton';
+import { SITE_URL } from '../lib/site';
 
 function isActive(pathname, href) {
   if (href === '/') return pathname === '/' || pathname.startsWith('/skills/');
@@ -19,7 +21,7 @@ function BrandWordmark({ className = '', onClick }) {
       aria-label="shanshan toolkit home"
       className={`flex items-center gap-[5px] ${className}`}
     >
-      <span className="font-pixel text-[19.5px] font-bold leading-[24px] tracking-[-0.2925px] text-[#fafafa]">
+      <span className="font-pixel text-[19.5px] font-bold leading-[24px] tracking-[-0.2925px] text-white">
         shanshan
       </span>
       <img
@@ -30,7 +32,7 @@ function BrandWordmark({ className = '', onClick }) {
         className="h-[24px] w-[10px] shrink-0"
       />
       <span
-        className="font-doto text-[18px] font-bold leading-[24px] tracking-[-0.36px] text-[#d4d4d8]"
+        className="font-doto text-[18px] font-bold leading-[24px] tracking-[-0.36px] text-panel-text"
         style={{ fontVariationSettings: '"ROND" 0' }}
       >
         toolkit
@@ -39,11 +41,20 @@ function BrandWordmark({ className = '', onClick }) {
   );
 }
 
-function SidebarContent({ pathname, navItems, onNavigate }) {
+function itemClass(active) {
+  return `flex items-center justify-between rounded-lg px-3 transition-colors ${
+    active ? 'bg-panel-hover text-white' : 'text-panel-text hover:bg-panel-hover hover:text-white'
+  }`;
+}
+
+function Count({ children }) {
+  return <span className="text-[13px] tabular-nums text-panel-muted">{children}</span>;
+}
+
+function SidebarContent({ pathname, navItems, topics, onNavigate }) {
   return (
     <>
-      <nav aria-label="Primary navigation" className="space-y-1.5">
-        <p className="pb-0.5 text-[10px] uppercase tracking-[1px] text-[#71717a]">Menu</p>
+      <nav aria-label="Primary navigation" className="space-y-0.5">
         {navItems.map((item) => {
           const active = isActive(pathname, item.href);
           return (
@@ -52,76 +63,87 @@ function SidebarContent({ pathname, navItems, onNavigate }) {
               href={item.href}
               prefetch={false}
               onClick={onNavigate}
-              className={`flex items-center justify-between rounded-[8px] border px-3 py-2.5 text-[13px] transition-colors ${
-                active
-                  ? 'border-[#2e2e35] bg-[#1c1c21] text-[#fafafa]'
-                  : 'border-transparent text-[#a1a1aa] hover:bg-zinc-900/80 hover:text-[#fafafa]'
-              }`}
+              aria-current={active ? 'page' : undefined}
+              className={`${itemClass(active)} py-2 text-[15px]`}
             >
-              <span>{item.label}</span>
-              <span
-                className={`rounded-full px-[7px] py-[2px] text-[10px] tabular-nums tracking-[1px] ${
-                  active ? 'bg-[#fafafa] text-[#09090b]' : 'text-[#71717a]'
-                }`}
-              >
-                {String(item.count).padStart(2, '0')}
-              </span>
+              {item.label}
+              <Count>{item.count}</Count>
             </Link>
           );
         })}
       </nav>
 
-      <div className="space-y-2">
-        <p className="text-[10px] uppercase tracking-[1px] text-[#71717a]">Discovery</p>
-        <div className="space-y-1">
-          <a
-            href="https://github.com/shanshan-3/shanshan-toolkit"
-            target="_blank"
-            rel="noreferrer"
-            className="block rounded-lg px-3 py-1.5 text-[13px] text-[#a1a1aa] transition-colors hover:text-[#fafafa]"
-          >
-            GitHub Repo ↗
-          </a>
-          <a
-            href="https://agentskills.io"
-            target="_blank"
-            rel="noreferrer"
-            className="block rounded-lg px-3 py-1.5 text-[13px] text-[#a1a1aa] transition-colors hover:text-[#fafafa]"
-          >
-            Agent Skills Spec ↗
-          </a>
-        </div>
-      </div>
+      <nav aria-label="Topics" className="space-y-0.5">
+        <p className="px-3 pb-1 text-[13px] text-panel-muted">Topics</p>
+        {topics.map((topic) => {
+          const active = pathname === `/topic/${topic.slug}`;
+          return (
+            <Link
+              key={topic.slug}
+              href={`/topic/${topic.slug}`}
+              prefetch={false}
+              onClick={onNavigate}
+              aria-current={active ? 'page' : undefined}
+              className={`${itemClass(active)} py-[7px] text-[14px]`}
+            >
+              {topic.title}
+              <Count>{topic.count}</Count>
+            </Link>
+          );
+        })}
+      </nav>
     </>
   );
 }
 
+const EXTERNAL_LINKS = [
+  { href: 'https://github.com/shanshan-3/shanshan-toolkit', label: 'GitHub' },
+  { href: 'https://agentskills.io', label: 'Skills spec' },
+  { href: 'https://shanshan.dev', label: 'shanshan.dev' },
+];
+
 function SidebarFooter() {
+  const command = `npx skills add ${SITE_URL}`;
   return (
-    <a
-      href="https://shanshan.dev"
-      target="_blank"
-      rel="noreferrer"
-      className="flex items-center justify-between border-t border-[#222226] px-1.5 pt-3.5 text-[13px] text-[#a1a1aa] transition-colors hover:text-[#fafafa]"
-    >
-      <span>shanshan.dev</span>
-      <span aria-hidden="true" className="text-[#71717a]">↗</span>
-    </a>
+    <div className="space-y-4 pt-6">
+      <div className="border-t border-panel-line px-3 pt-4">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[14px] text-white">Install everything</p>
+          <CopyButton text={command} ariaLabel="Copy command for all skills" variant="inverted-subtle" iconOnly />
+        </div>
+        <code className="mt-1 block truncate font-mono text-[12px] text-panel-muted" title={command}>{command}</code>
+      </div>
+      <div className="flex flex-wrap gap-x-4 gap-y-1 px-3 text-[13px]">
+        {EXTERNAL_LINKS.map((link) => (
+          <a
+            key={link.href}
+            href={link.href}
+            target="_blank"
+            rel="noreferrer"
+            className="py-0.5 text-panel-text transition-colors hover:text-white"
+          >
+            {link.label}
+          </a>
+        ))}
+      </div>
+    </div>
   );
 }
 
-export default function Sidebar({ counts }) {
+export default function Sidebar({ counts, topics }) {
   const pathname = usePathname() || '/';
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawer, setDrawer] = useState('closed'); // closed | open | closing
+  const drawerOpen = drawer === 'open';
+  const closeDrawer = () => setDrawer((state) => (state === 'open' ? 'closing' : state));
 
   const navItems = [
-    { href: '/', label: 'Catalog', count: counts.skills },
+    { href: '/', label: 'Skills', count: counts.skills },
     { href: '/packs', label: 'Packs', count: counts.packs },
     { href: '/resources', label: 'Resources', count: counts.resources },
   ];
 
   useEffect(() => {
-    setDrawerOpen(false);
+    closeDrawer();
   }, [pathname]);
 
   useEffect(() => {
@@ -130,7 +152,7 @@ export default function Sidebar({ counts }) {
     document.body.style.overflow = 'hidden';
 
     function onKeyDown(e) {
-      if (e.key === 'Escape') setDrawerOpen(false);
+      if (e.key === 'Escape') closeDrawer();
     }
     window.addEventListener('keydown', onKeyDown);
     return () => {
@@ -142,15 +164,15 @@ export default function Sidebar({ counts }) {
   return (
     <>
       {/* Mobile sticky top bar */}
-      <header className="sticky top-0 z-30 -mx-4 mb-1 flex h-14 items-center justify-between border-b border-[#222226] bg-[#09090b]/95 px-4 text-[#fafafa] backdrop-blur-md sm:-mx-5 sm:px-5 lg:hidden">
+      <header className="sticky top-0 z-30 -mx-4 mb-1 flex h-14 items-center justify-between bg-panel px-4 text-white sm:-mx-5 sm:px-5 lg:hidden">
         <div className="flex items-center gap-2.5">
           <button
             type="button"
-            onClick={() => setDrawerOpen(true)}
+            onClick={() => setDrawer('open')}
             aria-label="Open navigation menu"
             aria-expanded={drawerOpen}
             aria-controls="mobile-nav-drawer"
-            className="pressable inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#222226] bg-[#141417] text-[#e4e4e7] transition-colors hover:border-[#2e2e35] hover:bg-[#1c1c21] hover:text-[#fafafa]"
+            className="pressable inline-flex h-9 w-9 items-center justify-center rounded-lg bg-panel-hover text-white"
           >
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M4 7h16M4 12h16M4 17h11" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
@@ -161,26 +183,29 @@ export default function Sidebar({ counts }) {
       </header>
 
       {/* Mobile slide-over left sidebar (matches desktop sidebar) */}
-      {drawerOpen && (
+      {drawer !== 'closed' && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation menu">
           <div
             aria-hidden="true"
-            onClick={() => setDrawerOpen(false)}
-            className="animate-backdrop-in fixed inset-0 bg-black/50 backdrop-blur-[2px]"
+            onClick={() => closeDrawer()}
+            className={`${drawerOpen ? 'animate-backdrop-in' : 'animate-backdrop-out'} fixed inset-0 bg-black/50`}
           />
 
           <aside
             id="mobile-nav-drawer"
-            className="animate-drawer-in relative z-10 flex h-dvh w-[min(272px,82vw)] flex-col justify-between border-r border-[#222226] bg-[#09090b] px-5 py-6 text-[#fafafa] shadow-2xl"
+            onAnimationEnd={(e) => {
+              if (e.target === e.currentTarget && !drawerOpen) setDrawer('closed');
+            }}
+            className={`${drawerOpen ? 'animate-drawer-in' : 'animate-drawer-out'} relative z-10 flex h-dvh w-[min(272px,82vw)] flex-col justify-between overflow-y-auto bg-panel px-3 py-5 text-white shadow-2xl`}
           >
-            <div className="space-y-5 overflow-y-auto">
-              <div className="flex items-center justify-between border-b border-[#222226] pb-4">
-                <BrandWordmark onClick={() => setDrawerOpen(false)} />
+            <div className="space-y-6">
+              <div className="flex items-center justify-between pl-3">
+                <BrandWordmark onClick={() => closeDrawer()} />
                 <button
                   type="button"
-                  onClick={() => setDrawerOpen(false)}
+                  onClick={() => closeDrawer()}
                   aria-label="Close navigation menu"
-                  className="pressable inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#a1a1aa] transition-colors hover:bg-[#1c1c21] hover:text-[#fafafa]"
+                  className="pressable inline-flex h-8 w-8 items-center justify-center rounded-lg text-panel-text transition-colors hover:bg-panel-hover hover:text-white"
                 >
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
@@ -191,7 +216,8 @@ export default function Sidebar({ counts }) {
               <SidebarContent
                 pathname={pathname}
                 navItems={navItems}
-                onNavigate={() => setDrawerOpen(false)}
+                topics={topics}
+                onNavigate={() => closeDrawer()}
               />
             </div>
 
@@ -200,11 +226,11 @@ export default function Sidebar({ counts }) {
         </div>
       )}
 
-      {/* Desktop Lighter persistent black rail */}
-      <aside className="sticky top-5 hidden h-[calc(100vh-2.5rem)] w-[232px] shrink-0 flex-col justify-between rounded-[14px] border border-hairline bg-[#09090b] px-5 py-7 text-[#fafafa] lg:flex">
-        <div className="space-y-5">
-          <BrandWordmark className="w-full justify-center border-b border-[#222226] pb-4" />
-          <SidebarContent pathname={pathname} navItems={navItems} />
+      {/* Desktop side panel */}
+      <aside className="sticky top-5 hidden h-[calc(100vh-2.5rem)] w-[232px] shrink-0 flex-col justify-between overflow-y-auto rounded-[20px] bg-panel px-3 pb-5 pt-7 text-white lg:flex" data-lenis-prevent>
+        <div className="space-y-7">
+          <BrandWordmark className="px-3" />
+          <SidebarContent pathname={pathname} navItems={navItems} topics={topics} />
         </div>
 
         <SidebarFooter />

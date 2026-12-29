@@ -1,10 +1,11 @@
 import localFont from 'next/font/local';
 import { Doto, Geist_Mono, Pixelify_Sans } from 'next/font/google';
 import './globals.css';
+import Footer from '../components/Footer';
 import Sidebar from '../components/Sidebar';
 import SearchShortcut from '../components/SearchShortcut';
 import SmoothScroll from '../components/SmoothScroll';
-import { getPacks, getResources, loadSkills } from '../lib/catalog';
+import { getPacks, getResources, loadCatalog, loadSkills } from '../lib/catalog';
 
 const geist = localFont({
   src: './fonts/Geist.woff2',
@@ -51,13 +52,14 @@ export default function RootLayout({ children }) {
       lang="en"
       className={`${geist.variable} ${geistMono.variable} ${pixelify.variable} ${doto.variable}`}
     >
-      <body className="min-h-screen bg-canvas font-sans text-ink antialiased">
+      <body id="top" className="min-h-screen bg-canvas font-sans text-ink antialiased">
         <SmoothScroll />
         <SearchShortcut />
         <div className="mx-auto flex min-h-screen max-w-[1440px] flex-col gap-5 px-4 pb-4 pt-0 sm:px-5 sm:pb-5 lg:flex-row lg:p-5">
-          <Sidebar counts={counts} />
-          <div className="min-w-0 flex-1 px-1 pt-1 sm:px-3 lg:pt-3">
-            <main className="pb-12">{children}</main>
+          <Sidebar counts={counts} topics={loadCatalog().topics || []} />
+          <div className="min-w-0 flex-1 px-1 sm:px-3">
+            <main>{children}</main>
+            <Footer />
           </div>
         </div>
       </body>
