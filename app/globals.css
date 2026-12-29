@@ -4,18 +4,24 @@
 
 :root {
   color-scheme: light;
-  --color-bg-canvas: #fafafa;
+  --color-bg-canvas: #ffffff;
   --color-bg-surface: #ffffff;
-  --color-bg-elevated: #f4f4f5;
-  --color-bg-hover: #e4e4e7;
-  --color-bg-inverted: #09090b;
-  --color-border-hairline: #e4e4e7;
-  --color-border-strong: #d4d4d8;
-  --color-border-focus: #09090b;
-  --color-text-primary: #09090b;
-  --color-text-secondary: #52525b;
-  --color-text-muted: #71717a;
-  --color-text-inverted: #fafafa;
+  --color-bg-elevated: #f5f5f4;
+  --color-bg-hover: #e9e8e5;
+  --color-bg-inverted: #111110;
+  --color-border-hairline: #dfddd8;
+  --color-border-strong: #b9b6ae;
+  --color-border-focus: #111110;
+  --color-text-primary: #111110;
+  --color-text-secondary: #55534e;
+  --color-text-muted: #6f6d66;
+  --color-text-inverted: #ffffff;
+  --color-accent: hsl(14 90% 50%);
+  --color-accent-ink: hsl(14 90% 38%);
+  --color-panel-hover: #2c2b27;
+  --color-panel-line: #35342f;
+  --color-panel-text: #c5c3bd;
+  --color-panel-muted: #aaa79f;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
@@ -23,6 +29,8 @@ body {
   background-color: var(--color-bg-canvas);
   color: var(--color-text-primary);
   font-feature-settings: "ss01", "cv01";
+  font-size: 15px;
+  line-height: 1.55;
   text-rendering: optimizeLegibility;
 }
 
@@ -32,12 +40,43 @@ body {
 }
 
 .micro-label {
-  font-size: 10px;
-  font-weight: 400;
-  line-height: 1.6;
-  letter-spacing: 1px;
-  text-transform: uppercase;
+  font-size: 13px;
+  line-height: 1.5;
   color: var(--color-text-muted);
+}
+
+.page-title {
+  font-size: clamp(34px, 4.4vw, 48px);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  color: var(--color-text-primary);
+}
+
+.section-title {
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--color-text-primary);
+}
+
+.back-link {
+  display: inline-block;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  transition: color 160ms ease;
+}
+
+.back-link:hover {
+  color: var(--color-text-primary);
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
 }
 
 @keyframes enter-fade-up {
@@ -96,6 +135,106 @@ body {
     }
     to {
       opacity: 1;
+    }
+  }
+}
+
+/* Separate keyframes: reusing the entrance reversed would not restart it. */
+@keyframes drawer-slide-out {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes backdrop-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+.animate-drawer-out {
+  animation: drawer-slide-out 180ms var(--ease-out) both;
+}
+
+.animate-backdrop-out {
+  animation: backdrop-fade-out 180ms ease-out both;
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+.animate-pop {
+  animation: pop-in 160ms var(--ease-out);
+}
+
+/* Toolbox: tools rise out of the box once, then lift on hover. */
+@keyframes tool-rise {
+  from {
+    transform: translateY(150px);
+  }
+}
+
+.tool-rise {
+  animation: tool-rise 520ms cubic-bezier(0.34, 1.3, 0.64, 1) var(--enter-delay, 0ms) backwards;
+}
+
+.tool,
+.step-icon,
+.step-icon .fill-accent {
+  transition: transform 220ms var(--ease-out);
+}
+
+.step-icon .fill-accent {
+  transform-box: fill-box;
+  transform-origin: top;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .tool-rise:hover .tool {
+    transform: translateY(-12px);
+  }
+
+  .step:hover .step-icon-plan {
+    transform: translateY(-4px) rotate(-3deg);
+  }
+
+  .step:hover .step-icon-design {
+    transform: translate(-5px, 5px);
+  }
+
+  .step:hover .step-icon-build {
+    transform: rotate(-16deg);
+  }
+
+  .step:hover .step-icon-ship {
+    transform: translateY(-9px);
+  }
+
+  .step:hover .step-icon-ship .fill-accent {
+    transform: scaleY(1.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes tool-rise {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes drawer-slide-out {
+    to {
+      opacity: 0;
     }
   }
 }
