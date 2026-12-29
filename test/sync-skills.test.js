@@ -258,3 +258,37 @@ test('curation sourceRepo override wins over lockfile', async () => {
   });
   assert.equal(catalog.skills.find((s) => s.slug === 'beta').sourceRepo, 'me/mine');
 });
+
+test('sync keeps skills that are not installed here unless pruned', async () => {
+  const f = fixture();
+  const outPath = path.join(f.root, 'data', 'catalog.json');
+  const binary = path.join(f.root, 'data', 'skill-files', 'beta', 'img.png');
+  const seen = [];
+  const sync = (extra) => syncSkills({
+    skillsRoot: f.skillsRoot, lockfilePath: f.lockfilePath, curationPath: f.curationPath, outPath,
+    fetchStars: async () => null, onMissing: (slugs) => seen.push(slugs), ...extra,
+  });
+  fs.writeFileSync(path.join(f.skillsRoot, 'beta', 'img.png'), Buffer.from([0x89, 0x50, 0x00, 0xff]));
+  const before = await sync();
+  fs.rmSync(path.join(f.skillsRoot, 'beta'), { recursive: true });
+
+  const kept = await sync();
+  assert.deepEqual(kept.skills.find((s) => s.slug === 'beta'), before.skills.find((s) => s.slug === 'beta'));
+  assert.deepEqual(kept.topics, before.topics);
+  assert.ok(fs.existsSync(binary));
+
+  const pruned = await sync({ prune: true });
+  assert.ok(!pruned.skills.some((s) => s.slug === 'beta'));
+  assert.ok(!fs.existsSync(binary));
+  assert.deepEqual(seen, [['beta'], ['beta']]);
+});
+
+test('sync carries the selfHosted flag from curation', async () => {
+  const f = fixture();
+  fs.writeFileSync(f.curationPath, JSON.stringify({ skills: { alpha: { selfHosted: true } } }));
+  const catalog = await syncSkills({
+    skillsRoot: f.skillsRoot, lockfilePath: f.lockfilePath, curationPath: f.curationPath, fetchStars: async () => null,
+  });
+  assert.equal(catalog.skills.find((s) => s.slug === 'alpha').selfHosted, true);
+  assert.equal('selfHosted' in catalog.skills.find((s) => s.slug === 'gamma'), false);
+});

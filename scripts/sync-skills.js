@@ -91,6 +91,8 @@ async function syncSkills({
   outPath,
   fetchStars = defaultFetchStars,
   cachedStars = {},
+  prune = false,
+  onMissing = () => {},
 }) {
   const lock = lockfilePath && fs.existsSync(lockfilePath)
     ? JSON.parse(fs.readFileSync(lockfilePath, 'utf8'))
@@ -161,6 +163,7 @@ async function syncSkills({
       installedAt: locked.installedAt || null,
       updatedAt: locked.updatedAt || null,
       featured: Boolean(override.featured),
+      ...(override.selfHosted ? { selfHosted: true } : {}),
       note: override.note || '',
       topics: Array.isArray(override.topics) && override.topics.length
         ? override.topics.filter((t) => typeof t === 'string' && t.trim())
@@ -170,9 +173,19 @@ async function syncSkills({
     });
   }
 
+  // A skill missing on this machine is not proof it should leave the site, so
+  // removal needs an explicit prune.
+  const previous = outPath && fs.existsSync(outPath)
+    ? JSON.parse(fs.readFileSync(outPath, 'utf8')).skills || []
+    : [];
+  const missing = previous.filter((s) => !dirs.includes(s.slug));
+  if (missing.length) onMissing(missing.map((s) => s.slug));
+  if (!prune) skills.push(...missing);
+
+  const keep = new Set(skills.map((s) => s.slug));
   if (fs.existsSync(filesRoot)) {
     for (const entry of fs.readdirSync(filesRoot)) {
-      if (!dirs.includes(entry)) fs.rmSync(path.join(filesRoot, entry), { recursive: true, force: true });
+      if (!keep.has(entry)) fs.rmSync(path.join(filesRoot, entry), { recursive: true, force: true });
     }
   }
 
@@ -211,6 +224,7 @@ async function main() {
   const root = path.join(__dirname, '..');
   const agentsDir = path.join(os.homedir(), '.agents');
   const outPath = path.join(root, 'data', 'catalog.json');
+  const prune = process.argv.includes('--prune');
   let cachedStars = {};
   if (fs.existsSync(outPath)) {
     for (const s of JSON.parse(fs.readFileSync(outPath, 'utf8')).skills || []) {
@@ -223,6 +237,10 @@ async function main() {
     curationPath: path.join(root, 'curation.json'),
     outPath,
     cachedStars,
+    prune,
+    onMissing: (slugs) => console.warn(
+      `${prune ? 'removed' : 'kept'} ${slugs.length} not installed here: ${slugs.join(', ')}${prune ? '' : '\nrun with --prune to remove them'}`,
+    ),
   });
   console.log(`synced ${catalog.skills.length} skills -> ${path.relative(root, outPath)}`);
 }

@@ -26,11 +26,11 @@ npm run preview
 
 ## Scripts
 
-- `npm run dev`: start the Next.js dev server
+- `npm run dev`: generate discovery files and start the Next.js dev server
 - `npm run build`: generate discovery files and export the static site
 - `npm run preview`: serve the exported `out/` folder locally
-- `npm run sync-skills`: sync locally installed skills into `data/catalog.json`
-- `npm run import-bookmarks`: import Chrome bookmarks into `data/resources.json`
+- `npm run sync-skills`: sync locally installed skills into `data/catalog.json`. Skills not installed on this machine are kept; add `-- --prune` to remove them
+- `npm run import-bookmarks`: import Chrome bookmarks into `data/resources.json`, keeping categories and hand-added links
 - `npm test`: run unit tests in `test/`
 - `npm run test:e2e`: run Playwright tests in `e2e/` (run `npm run build` first)
 
