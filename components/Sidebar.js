@@ -3,8 +3,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import CopyButton from './CopyButton';
-import { SITE_URL } from '../lib/site';
 
 function isActive(pathname, href) {
   if (href === '/') return pathname === '/' || pathname.startsWith('/skills/');
@@ -103,17 +101,9 @@ const EXTERNAL_LINKS = [
 ];
 
 function SidebarFooter() {
-  const command = `npx skills add ${SITE_URL}`;
   return (
-    <div className="space-y-4 pt-6">
-      <div className="border-t border-panel-line px-3 pt-4">
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-[14px] text-white">Install everything</p>
-          <CopyButton text={command} ariaLabel="Copy command for all skills" variant="inverted-subtle" iconOnly />
-        </div>
-        <code className="mt-1 block truncate font-mono text-[12px] text-panel-muted" title={command}>{command}</code>
-      </div>
-      <div className="flex flex-wrap gap-x-4 gap-y-1 px-3 text-[13px]">
+    <div className="pt-6">
+      <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-panel-line px-3 pt-4 text-[13px]">
         {EXTERNAL_LINKS.map((link) => (
           <a
             key={link.href}

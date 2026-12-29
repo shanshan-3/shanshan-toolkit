@@ -62,7 +62,6 @@ export default function HomePage() {
   const topics = loadCatalog().topics || [];
   const packs = getPacks();
   const featured = packs.find((p) => p.slug === FEATURED_PACK);
-  const installAll = `npx skills add ${SITE_URL}`;
 
   return (
     <Catalog
@@ -77,16 +76,11 @@ export default function HomePage() {
             Find a skill for the&nbsp;job
           </h1>
           <p className="mt-4 max-w-[480px] text-pretty text-[17px] leading-[1.55] text-secondary">
-            The agent skills I keep across projects. Read the source, then install one skill or the whole set.
+            The agent skills I keep across projects. Read the source, then install one skill or a whole pack.
           </p>
         </>
       )}
     >
-      {/* The side panel holds this command on large screens. */}
-      <div className="-mt-6 mb-8 flex items-center gap-3 lg:hidden">
-        <code className="min-w-0 truncate font-mono text-[13px] text-secondary">{installAll}</code>
-        <CopyButton text={installAll} ariaLabel="Copy command for all skills" iconOnly />
-      </div>
       <div className="mb-16 space-y-16">
         {featured && <ShipKitFeature pack={featured} />}
         <section aria-labelledby="packs-heading">

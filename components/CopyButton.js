@@ -69,15 +69,10 @@ export default function CopyButton({
     ? 'pressable inline-flex shrink-0 items-center justify-center border'
     : 'pressable shrink-0 rounded-full border px-3.5 py-1.5 text-[13px] font-medium';
 
-  const iconShape =
-    variant === 'inverted-subtle' ? 'rounded-[6px] p-1.5' : 'h-9 w-9 rounded-full';
-
   const styles =
     variant === 'primary'
       ? 'border-inverted bg-inverted text-ink-inverted hover:border-accent hover:bg-accent hover:text-ink'
-      : variant === 'inverted-subtle'
-        ? 'border-panel-line bg-panel-hover text-ink-inverted hover:border-panel-muted'
-        : 'border-hairline bg-elevated text-secondary hover:border-strong hover:text-ink';
+      : 'border-hairline bg-elevated text-secondary hover:border-strong hover:text-ink';
 
   return (
     <button
@@ -85,7 +80,7 @@ export default function CopyButton({
       onClick={copy}
       aria-label={ariaLabel || label}
       title={done ? 'Copied' : ariaLabel || label}
-      className={`${base} ${iconOnly ? iconShape : ''} ${styles}`}
+      className={`${base} ${iconOnly ? 'h-9 w-9 rounded-full' : ''} ${styles}`}
     >
       {iconOnly ? (
         <>
