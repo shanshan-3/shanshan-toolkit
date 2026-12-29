@@ -1,18 +1,39 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import MarkdownText from './MarkdownText';
+import { skillFilePath } from '../lib/skill-file-path';
 
-export default function FileExplorer({ files, contents, defaultBody }) {
+function fileUrl(slug, file) {
+  return `/skills/skills/${skillFilePath(slug, file).split('/').map(encodeURIComponent).join('/')}`;
+}
+
+// Only SKILL.md ships with the page; other files load when opened.
+export default function FileExplorer({ slug, files, binaries, skillMd }) {
   const defaultFile = files.find((f) => f === 'SKILL.md' || f.endsWith('/SKILL.md')) || files[0] || null;
   const [selected, setSelected] = useState(defaultFile);
   const [expanded, setExpanded] = useState(false);
+  const [contents, setContents] = useState({ 'SKILL.md': skillMd }); // file -> text, or null if loading failed
+
+  const isBinary = binaries.includes(selected);
+
+  function load(file) {
+    const store = (text) => setContents((prev) => ({ ...prev, [file]: text }));
+    store(undefined);
+    fetch(fileUrl(slug, file))
+      .then((res) => (res.ok ? res.text() : null))
+      .then(store, () => store(null));
+  }
+
+  useEffect(() => {
+    if (selected && !isBinary && contents[selected] == null) load(selected);
+  }, [selected]);
 
   const isSkillMd = Boolean(selected && (selected === 'SKILL.md' || selected.endsWith('/SKILL.md')));
   const rawContent = selected ? contents[selected] : undefined;
   const isMd = Boolean(selected && /\.md$/i.test(selected));
-  const content = isSkillMd
-    ? (rawContent != null ? rawContent.replace(/^---\r?\n[\s\S]*?\r?\n---[ \t]*\r?\n?/, '') : defaultBody)
+  const content = isSkillMd && rawContent
+    ? rawContent.replace(/^---\r?\n[\s\S]*?\r?\n---[ \t]*\r?\n?/, '')
     : rawContent;
 
   const isLong = Boolean(content && (content.split(/\r?\n/).length > 16 || content.length > 900));
@@ -24,7 +45,7 @@ export default function FileExplorer({ files, contents, defaultBody }) {
 
   return (
     <div className="grid gap-5 lg:grid-cols-[260px_1fr] lg:items-start">
-      <aside
+      <div
         className="animate-enter overflow-hidden rounded-[14px] border border-hairline bg-surface lg:sticky lg:top-5"
         style={{ '--enter-delay': '60ms' }}
       >
@@ -53,7 +74,7 @@ export default function FileExplorer({ files, contents, defaultBody }) {
             );
           })}
         </ul>
-      </aside>
+      </div>
 
       <section
         aria-label="File preview"
@@ -63,6 +84,7 @@ export default function FileExplorer({ files, contents, defaultBody }) {
         <div className="relative">
           <div
             data-lenis-prevent={expanded || undefined}
+            tabIndex={isLong && expanded ? 0 : undefined}
             className={`px-6 py-6 transition-[max-height] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none sm:px-7 ${
               !isLong
                 ? ''
@@ -72,11 +94,24 @@ export default function FileExplorer({ files, contents, defaultBody }) {
             }`}
           >
             {!selected && <p className="text-[13px] text-muted">Select a file to preview it.</p>}
-            {selected && content === undefined && (
-              <p className="text-[13px] text-muted">Preview unavailable — binary file.</p>
+            {isBinary && <p className="text-[13px] text-muted">Preview unavailable — binary file.</p>}
+            {selected && !isBinary && content === undefined && (
+              <p role="status" className="text-[13px] text-muted">Loading {selected}…</p>
             )}
-            {selected && content !== undefined && isMd && <MarkdownText>{content}</MarkdownText>}
-            {selected && content !== undefined && !isMd && (
+            {selected && !isBinary && content === null && (
+              <p role="alert" className="text-[13px] text-secondary">
+                Couldn&apos;t load this file.{' '}
+                <button
+                  type="button"
+                  onClick={() => load(selected)}
+                  className="font-medium text-ink underline decoration-strong underline-offset-4"
+                >
+                  Try again
+                </button>
+              </p>
+            )}
+            {content != null && isMd && <MarkdownText>{content}</MarkdownText>}
+            {content != null && !isMd && (
               <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-lg border border-hairline bg-elevated p-4 font-mono text-[12px] leading-relaxed text-secondary">
                 {content}
               </pre>

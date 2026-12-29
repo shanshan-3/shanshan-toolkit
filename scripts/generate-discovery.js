@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const zlib = require('node:zlib');
+const { skillFilePath } = require('../lib/skill-file-path');
 
 const DISCOVERY_SCHEMA_V2 = 'https://schemas.agentskills.io/discovery/0.2.0/schema.json';
 const NAME_RE = /^(?!.*--)[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/;
@@ -130,10 +131,11 @@ function generateDiscovery({ catalogPath, curationPath, outDir, resources = [] }
   // Prepare every archive before touching the tree, so a failed
   // regeneration leaves the previous tree intact.
   const rootPrepared = prepareIndex(localSkills, filesDir);
-  const skillPrepared = localSkills.map((skill) => [skill, prepareIndex([skill], filesDir)]);
+  // Self-hosted skills credit a repo that no longer ships them, so they install from here too.
+  const skillPrepared = skills.filter((s) => !s.sourceRepo || s.selfHosted).map((skill) => [skill, prepareIndex([skill], filesDir)]);
   const packPrepared = packs.map((pack) => [pack, prepareIndex(pack.skills, filesDir)]);
   // Only these trees are regenerated here; wiping them prunes stale scopes.
-  for (const tree of ['.well-known', 's', 'p']) {
+  for (const tree of ['.well-known', 's', 'p', 'f']) {
     fs.rmSync(path.join(outDir, tree), { recursive: true, force: true });
   }
   const rootIndex = writeIndex(path.join(outDir, '.well-known/agent-skills'), rootPrepared);
@@ -142,6 +144,16 @@ function generateDiscovery({ catalogPath, curationPath, outDir, resources = [] }
   }
   for (const [pack, prepared] of packPrepared) {
     writeIndex(path.join(outDir, 'p', pack.slug, '.well-known/agent-skills'), prepared);
+  }
+
+  // Skill pages load these on demand; SKILL.md is already in the page.
+  for (const skill of skills) {
+    for (const [rel, content] of Object.entries(skill.fileContents || {})) {
+      if (rel === 'SKILL.md') continue;
+      const dest = path.join(outDir, skillFilePath(skill.slug, rel));
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      fs.writeFileSync(dest, content);
+    }
   }
 
   const skillsJson = {

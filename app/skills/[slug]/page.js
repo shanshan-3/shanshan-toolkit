@@ -23,7 +23,7 @@ export async function generateMetadata({ params }) {
 }
 
 function installCommand(skill) {
-  return skill.sourceRepo
+  return skill.sourceRepo && !skill.selfHosted
     ? `npx skills add ${skill.sourceRepo} --skill ${skill.name}`
     : `npx skills add ${SITE_URL}/s/${skill.slug}`;
 }
@@ -125,7 +125,7 @@ export default async function SkillPage({ params }) {
         style={{ '--enter-delay': '30ms' }}
       >
         <div className="flex min-w-0 flex-1 items-center gap-2.5">
-          <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[12.5px] leading-[18px] text-ink">
+          <code tabIndex={0} className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[12.5px] leading-[18px] text-ink">
             $ {command}
           </code>
           <CopyButton text={command} label="Copy" ariaLabel="Copy install command" variant="primary" iconOnly />
@@ -137,9 +137,10 @@ export default async function SkillPage({ params }) {
       </div>
 
       <FileExplorer
+        slug={skill.slug}
         files={skill.files}
-        contents={skill.fileContents || {}}
-        defaultBody={skill.body}
+        binaries={skill.files.filter((f) => skill.fileContents?.[f] === undefined)}
+        skillMd={skillMd || skill.body}
       />
     </article>
   );

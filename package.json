@@ -4,7 +4,7 @@
   "scripts": {
     "sync-skills": "node scripts/sync-skills.js",
     "import-bookmarks": "node scripts/import-bookmarks.js",
-    "dev": "next dev",
+    "dev": "node scripts/generate-discovery.js && next dev",
     "build": "node scripts/generate-discovery.js && next build",
     "generate-discovery": "node scripts/generate-discovery.js",
     "preview": "node scripts/serve-out.js",

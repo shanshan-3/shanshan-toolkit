@@ -243,3 +243,22 @@ test('skills.json excludes resources and llms.txt summarizes skills and packs', 
   assert.ok(llms.includes('alpha'));
   assert.ok(llms.includes('/p/pkg'));
 });
+
+test('self-hosted skills get an install scope but stay out of the root index', () => {
+  const f = fixture();
+  rewriteJson(f.catalogPath, (catalog) => { catalog.skills.find((s) => s.slug === 'beta').selfHosted = true; });
+  const { rootIndex } = generateDiscovery(f);
+  assert.ok(!rootIndex.skills.some((s) => s.name === 'beta'));
+  assert.ok(fs.existsSync(path.join(f.outDir, 's/beta/.well-known/agent-skills/index.json')));
+});
+
+test('bundled text files are written for on-demand preview, without SKILL.md or stale leftovers', () => {
+  const f = fixture();
+  rewriteJson(f.catalogPath, (catalog) => { catalog.skills[0].fileContents['.github/page.html'] = '<b>hi</b>'; });
+  fs.mkdirSync(path.join(f.outDir, 'f/removed'), { recursive: true });
+  generateDiscovery(f);
+  assert.equal(fs.readFileSync(path.join(f.outDir, 'f/alpha/references/guide.md.txt'), 'utf8'), '# Guide\n');
+  assert.equal(fs.readFileSync(path.join(f.outDir, 'f/alpha/_.github/page.html.txt'), 'utf8'), '<b>hi</b>');
+  assert.ok(!fs.existsSync(path.join(f.outDir, 'f/alpha/SKILL.md.txt')));
+  assert.ok(!fs.existsSync(path.join(f.outDir, 'f/removed')));
+});
