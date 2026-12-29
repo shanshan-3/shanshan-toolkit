@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getSkill, loadSkills } from '../../../lib/catalog';
+import { getSkill, loadSkills, slugifyTopic } from '../../../lib/catalog';
 import CopyButton from '../../../components/CopyButton';
 import DownloadButton from '../../../components/DownloadButton';
 import FileExplorer from '../../../components/FileExplorer';
@@ -48,7 +48,7 @@ function SpecTable({ frontmatter, skill }) {
   return (
     <dl className="self-start divide-y divide-hairline overflow-hidden rounded-[14px] border border-hairline bg-surface">
       {rows.map((r) => (
-        <div key={r.key} className="flex items-center justify-between gap-4 px-4 py-3 text-[13px]">
+        <div key={r.key} className="flex items-center justify-between gap-4 px-4 py-3 text-[14px]">
           <dt className="micro-label shrink-0">{r.label}</dt>
           <dd className="truncate text-right text-ink" title={r.title || r.value}>{r.value}</dd>
         </div>
@@ -66,9 +66,9 @@ export default async function SkillPage({ params }) {
   const skillMd = skill.fileContents?.['SKILL.md'] || '';
 
   return (
-    <article className="space-y-5">
-      <Link href="/" prefetch={false} className="micro-label inline-block hover:text-ink">
-        ← all skills
+    <article className="space-y-5 pt-6 sm:pt-10">
+      <Link href="/" prefetch={false} className="back-link">
+        ← All skills
       </Link>
 
       <div
@@ -77,30 +77,31 @@ export default async function SkillPage({ params }) {
       >
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-[30px] font-medium leading-[42px] tracking-[-0.9px] text-ink sm:text-[36px]">{skill.name}</h1>
+            <h1 className="page-title min-w-0 break-words">{skill.name}</h1>
             {skill.featured && (
               <span className="rounded-full bg-inverted px-2.5 py-0.5 text-[10px] uppercase tracking-[0.8px] text-ink-inverted">
                 Featured
               </span>
             )}
-            {skill.stars != null && (
-              <span className="rounded-full border border-hairline bg-elevated px-2.5 py-0.5 text-[11px] text-amber-600">
-                ★ {skill.stars.toLocaleString()}
+            {skill.stars > 0 && (
+              <span className="text-[14px] text-muted">
+                {skill.stars.toLocaleString('en-US')} {skill.stars === 1 ? 'star' : 'stars'}
               </span>
             )}
           </div>
-          <p className="max-w-3xl text-[14px] leading-relaxed text-secondary">{skill.description}</p>
-          <div className="flex flex-wrap items-center gap-1.5 pt-1">
-            <span className="text-[12px] text-muted">{skill.sourceRepo || 'Local Skill'}</span>
+          <p className="max-w-3xl leading-relaxed text-secondary">{skill.description}</p>
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px]">
             {(skill.topics || []).map((topic) => (
-              <span
+              <Link
                 key={topic}
-                className="rounded-full border border-hairline bg-elevated px-2.5 py-0.5 text-[10px] uppercase tracking-[0.6px] text-secondary"
+                href={`/topic/${slugifyTopic(topic)}`}
+                prefetch={false}
+                className="text-secondary underline decoration-strong underline-offset-4 transition-colors hover:text-ink"
               >
                 {topic}
-              </span>
+              </Link>
             ))}
-          </div>
+          </p>
         </div>
 
         <SpecTable frontmatter={skill.frontmatter || {}} skill={skill} />

@@ -49,9 +49,9 @@ export default function ResourceCatalog({ resources }) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search resources by title, domain, or note…"
             aria-label="Search resources"
-            className="w-full rounded-full border border-hairline bg-surface py-2.5 pl-10 pr-10 text-[13px] text-ink placeholder-muted outline-none transition-colors focus:border-strong"
+            className="w-full rounded-full border border-strong bg-surface py-3 pl-11 pr-10 text-[15px] text-ink placeholder-muted outline-none transition-colors focus:border-ink"
           />
-          <kbd className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[10px] uppercase tracking-[1px] text-muted">
+          <kbd className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 font-mono text-[14px] text-muted">
             /
           </kbd>
         </div>
@@ -60,7 +60,7 @@ export default function ResourceCatalog({ resources }) {
             aria-label="Filter resources by category"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="w-full appearance-none truncate rounded-full border border-hairline bg-surface py-2.5 pl-4 pr-9 text-[13px] text-ink outline-none transition-colors focus:border-strong sm:w-auto"
+            className="w-full appearance-none truncate rounded-full border border-hairline bg-surface py-3 pl-4 pr-9 text-[15px] text-ink transition-colors hover:border-ink sm:w-auto"
           >
             <option value="">All categories</option>
             {categories.map((c) => (
@@ -85,25 +85,25 @@ export default function ResourceCatalog({ resources }) {
       </p>
 
       {visible.length === 0 ? (
-        <p className="rounded-[14px] border border-dashed border-hairline bg-surface p-10 text-center text-[13px] text-muted">
+        <p className="rounded-[14px] border border-dashed border-hairline bg-surface p-10 text-center text-muted">
           No resources match these filters.
         </p>
       ) : (
         <ul
-          className="animate-enter divide-y divide-hairline overflow-hidden rounded-[14px] border border-hairline bg-surface"
+          className="animate-enter divide-y divide-hairline border-y border-hairline"
           style={{ '--enter-delay': '0ms' }}
         >
           {visible.map((r) => {
             const pill = r.category || r.topics?.[0];
             return (
-              <li key={r.id} className="group relative flex cursor-pointer flex-wrap items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-canvas/60">
+              <li key={r.id} className="group relative flex cursor-pointer flex-wrap items-center justify-between gap-4 py-4">
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
                     <a
                       href={r.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-[14px] font-semibold tracking-[-0.01em] text-ink after:absolute after:inset-0"
+                      className="font-medium text-ink decoration-strong underline-offset-4 after:absolute after:inset-0 group-hover:underline"
                     >
                       {r.title}
                     </a>
@@ -114,12 +114,12 @@ export default function ResourceCatalog({ resources }) {
                       </span>
                     )}
                   </div>
-                  {r.note && <p className="text-[13px] text-secondary">{r.note}</p>}
+                  {r.note && <p className="text-[14px] text-secondary">{r.note}</p>}
                 </div>
 
                 <div className="flex shrink-0 items-center gap-2">
                   {pill && (
-                    <span className="rounded-full border border-hairline bg-elevated px-2.5 py-0.5 text-[10px] uppercase tracking-[0.6px] text-secondary">
+                    <span className="text-[14px] text-muted">
                       {pill}
                     </span>
                   )}

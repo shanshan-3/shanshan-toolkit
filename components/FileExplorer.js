@@ -40,7 +40,7 @@ export default function FileExplorer({ files, contents, defaultBody }) {
                   type="button"
                   onClick={() => handleSelect(file)}
                   aria-pressed={active}
-                  className={`block w-full truncate px-4 py-2.5 text-left text-[12px] transition-colors ${
+                  className={`block w-full truncate px-4 py-2.5 text-left text-[13px] transition-colors ${
                     active
                       ? 'bg-elevated font-medium text-ink'
                       : 'text-secondary hover:bg-canvas hover:text-ink'
@@ -63,7 +63,7 @@ export default function FileExplorer({ files, contents, defaultBody }) {
         <div className="relative">
           <div
             data-lenis-prevent={expanded || undefined}
-            className={`px-6 py-6 sm:px-7 ${
+            className={`px-6 py-6 transition-[max-height] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none sm:px-7 ${
               !isLong
                 ? ''
                 : expanded

@@ -21,18 +21,16 @@ export default async function TopicPage({ params }) {
   if (!topic) notFound();
 
   return (
-    <>
-      <Link href="/topic" prefetch={false} className="mb-5 inline-block font-mono text-[12px] text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100">
-        ← all topics
-      </Link>
-      <h1 className="mb-2 text-2xl font-semibold tracking-tight">{topic.title}</h1>
-      <p className="mb-6 font-mono text-[11px] uppercase tracking-wide text-zinc-500">
+    <div className="pt-6 sm:pt-10">
+      <Link href="/topic" prefetch={false} className="back-link">← All topics</Link>
+      <h1 className="page-title mt-5">{topic.title}</h1>
+      <p className="mb-8 mt-3 text-secondary">
         {topic.skills.length} {topic.skills.length === 1 ? 'skill' : 'skills'}
       </p>
       <SkillList skills={topic.skills} />
 
       <TopicResources title={topic.title} />
-    </>
+    </div>
   );
 }
 
@@ -40,16 +38,16 @@ function TopicResources({ title }) {
   const resources = getResourcesByTopic(title);
   if (!resources.length) return null;
   return (
-    <section className="mt-8">
-      <h2 className="mb-3 font-mono text-[11px] uppercase tracking-wide text-zinc-500">Resources</h2>
-      <ul className="divide-y divide-zinc-200 rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
+    <section className="mt-14">
+      <h2 className="section-title mb-5">Resources</h2>
+      <ul className="divide-y divide-hairline border-y border-hairline">
         {resources.map((r) => (
-          <li key={r.id} className="px-4 py-3">
-            <a href={r.url} target="_blank" rel="noreferrer" className="font-mono text-sm font-semibold hover:underline">
+          <li key={r.id} className="py-4">
+            <a href={r.url} target="_blank" rel="noreferrer" className="font-medium text-ink decoration-strong underline-offset-4 hover:underline">
               {r.title}
             </a>
-            <span className="ml-3 font-mono text-[11px] text-zinc-500">{r.domain}</span>
-            {r.note && <p className="mt-0.5 text-[13px] text-zinc-600 dark:text-zinc-400">{r.note}</p>}
+            <span className="ml-3 text-[13px] text-muted">{r.domain}</span>
+            {r.note && <p className="mt-0.5 text-[14px] text-secondary">{r.note}</p>}
           </li>
         ))}
       </ul>
