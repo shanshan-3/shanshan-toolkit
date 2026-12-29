@@ -23,9 +23,113 @@
     },
     "website-audit": {
       "sourceRepo": ""
+    },
+    "kit-setup": {
+      "sourceRepo": "shanshan-3/shipkit",
+      "topics": [
+        "Engineering Workflow"
+      ]
+    },
+    "kit-run": {
+      "sourceRepo": "shanshan-3/shipkit",
+      "topics": [
+        "Engineering Workflow"
+      ]
+    },
+    "kit-research": {
+      "sourceRepo": "shanshan-3/shipkit",
+      "topics": [
+        "Engineering Workflow"
+      ]
+    },
+    "kit-spec": {
+      "sourceRepo": "shanshan-3/shipkit",
+      "topics": [
+        "Engineering Workflow"
+      ]
+    },
+    "kit-design": {
+      "sourceRepo": "shanshan-3/shipkit",
+      "topics": [
+        "UI & Design",
+        "Engineering Workflow"
+      ]
+    },
+    "kit-build": {
+      "sourceRepo": "shanshan-3/shipkit",
+      "topics": [
+        "Engineering Workflow"
+      ]
+    },
+    "kit-polish": {
+      "sourceRepo": "shanshan-3/shipkit",
+      "topics": [
+        "UI & Design",
+        "Engineering Workflow"
+      ]
+    },
+    "kit-verify": {
+      "sourceRepo": "shanshan-3/shipkit",
+      "topics": [
+        "Security & Audits",
+        "Engineering Workflow"
+      ]
+    },
+    "kit-ship": {
+      "sourceRepo": "shanshan-3/shipkit",
+      "topics": [
+        "Engineering Workflow"
+      ]
+    },
+    "kit-status": {
+      "sourceRepo": "shanshan-3/shipkit",
+      "topics": [
+        "Engineering Workflow"
+      ]
+    },
+    "kit-next": {
+      "sourceRepo": "shanshan-3/shipkit",
+      "topics": [
+        "Engineering Workflow"
+      ]
+    },
+    "kit-amend": {
+      "sourceRepo": "shanshan-3/shipkit",
+      "topics": [
+        "Engineering Workflow"
+      ]
+    },
+    "kit-sync": {
+      "sourceRepo": "shanshan-3/shipkit",
+      "topics": [
+        "Engineering Workflow"
+      ]
     }
   },
   "packs": [
+    {
+      "slug": "shipkit",
+      "title": "ShipKit",
+      "description": "My 4-step workflow for AI coding: plan, design, build, then check and publish. It stops for your OK before moving on.",
+      "topics": [
+        "Engineering Workflow"
+      ],
+      "skills": [
+        "kit-setup",
+        "kit-run",
+        "kit-research",
+        "kit-spec",
+        "kit-design",
+        "kit-build",
+        "kit-polish",
+        "kit-verify",
+        "kit-ship",
+        "kit-status",
+        "kit-next",
+        "kit-amend",
+        "kit-sync"
+      ]
+    },
     {
       "slug": "ui-design-craft",
       "title": "UI & Design Craft",
