@@ -56,11 +56,11 @@ test('off-domain skills are pruned from UI & Design Craft and Security & Audits 
 });
 
 test('per-skill scoped well-known index resolves for local skills', async ({ request }) => {
-  const index = await (await request.get('/skills/s/design/.well-known/agent-skills/index.json')).json();
-  expect(index.skills.map((s) => s.name)).toEqual(['design']);
+  const index = await (await request.get('/skills/s/design-system/.well-known/agent-skills/index.json')).json();
+  expect(index.skills.map((s) => s.name)).toEqual(['design-system']);
   const entry = index.skills[0];
   expect(entry.digest).toMatch(/^sha256:[a-f0-9]{64}$/);
-  const artifact = await request.get(`/skills/s/design/.well-known/agent-skills/${entry.url}`);
+  const artifact = await request.get(`/skills/s/design-system/.well-known/agent-skills/${entry.url}`);
   expect(artifact.ok()).toBeTruthy();
 });
 
@@ -79,4 +79,9 @@ test('skills.json and llms.txt are emitted', async ({ request }) => {
   const llms = await (await request.get('/skills/llms.txt')).text();
   expect(llms).toContain('## Packs');
   expect(llms).toContain('/p/mobile-expo');
+});
+
+test('a skill its source repo dropped still installs from this site', async ({ request }) => {
+  const index = await (await request.get('/skills/s/setup-pre-commit/.well-known/agent-skills/index.json')).json();
+  expect(index.skills.map((s) => s.name)).toEqual(['setup-pre-commit']);
 });

@@ -30,19 +30,19 @@ test('pack filter narrows catalog and combines with search', async ({ page }) =>
   await page.getByLabel('Search skills').fill('react');
   await expect(page.getByText('react-navigation', { exact: true })).toBeVisible();
   await expect(page.getByText('impeccable', { exact: true })).toHaveCount(0);
-  await expect(page.getByText('design-taste-frontend', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('ui-styling', { exact: true })).toHaveCount(0);
 
   await page.getByLabel('Search skills').fill('');
   await page.getByLabel('Filter by topic').selectOption('ui-design');
   await expect(page.getByText('animate-expo', { exact: true })).toBeVisible();
   await expect(page.getByText('react-native-best-practices', { exact: true })).toHaveCount(0);
-  await expect(page.getByText('prototype', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('to-questionnaire', { exact: true })).toHaveCount(0);
 
   await page.getByLabel('Filter by pack').selectOption('');
   await page.getByLabel('Filter by topic').selectOption('');
   await expect(page.getByText('antislop', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: /^Show all \d+ skills from mattpocock\/skills$/ }).click();
-  await expect(page.getByText('prototype', { exact: true })).toBeVisible();
+  await expect(page.getByText('to-questionnaire', { exact: true })).toBeVisible();
 });
 
 test('searching puts results under the search box and clearing restores the page', async ({ page }) => {
@@ -60,4 +60,14 @@ test('searching puts results under the search box and clearing restores the page
 test('no matches shows an empty state', async ({ page }) => {
   await page.getByLabel('Search skills').fill('zzzz');
   await expect(page.getByText(/No skills match/)).toBeVisible();
+});
+
+test('Show all moves keyboard focus to the first revealed skill', async ({ page }) => {
+  const button = page.getByRole('button', { name: /^Show all \d+ skills from mattpocock\/skills$/ });
+  const items = page.locator('section', { has: page.getByRole('link', { name: 'mattpocock/skills', exact: true }) })
+    .last().getByRole('listitem');
+  await expect(items).toHaveCount(6);
+  await button.focus();
+  await page.keyboard.press('Enter');
+  await expect(items.nth(6).getByRole('link')).toBeFocused();
 });
