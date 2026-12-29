@@ -1,125 +1,113 @@
 import Link from 'next/link';
 import Catalog from '../components/Catalog';
 import CopyButton from '../components/CopyButton';
+import PackCard from '../components/PackCard';
+import { PixelIcon, Toolbox } from '../components/PixelArt';
 import { getPacks, loadCatalog, loadSkills } from '../lib/catalog';
 import { SITE_URL } from '../lib/site';
 
-const AGENT_ICONS = [
-  {
-    name: 'Claude Code',
-    icon: (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93 4.93 19.07" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      </svg>
-    ),
-  },
-  {
-    name: 'Cursor',
-    icon: (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />
-        <path d="M12 22V12m0 0 9-5m-9 5L3 7" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />
-      </svg>
-    ),
-  },
-  {
-    name: 'OpenAI Codex',
-    icon: (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <polyline points="4 17 10 11 4 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        <line x1="12" y1="19" x2="20" y2="19" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      </svg>
-    ),
-  },
-  {
-    name: 'Gemini CLI & Antigravity',
-    icon: (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M12 2c.6 5.5 4.5 9.4 10 10-5.5.6-9.4 4.5-10 10-.6-5.5-4.5-9.4-10-10 5.5-.6 9.4-4.5 10-10Z" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />
-      </svg>
-    ),
-  },
-  {
-    name: 'GitHub Copilot',
-    icon: (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <rect x="3" y="7" width="18" height="11" rx="5.5" stroke="currentColor" strokeWidth="1.9" />
-        <circle cx="9.5" cy="12.5" r="1.4" fill="currentColor" />
-        <circle cx="14.5" cy="12.5" r="1.4" fill="currentColor" />
-      </svg>
-    ),
-  },
+const FEATURED_PACK = 'shipkit';
+const STEPS = [
+  { icon: 'plan', label: 'Plan', command: '/kit:spec' },
+  { icon: 'design', label: 'Design', command: '/kit:design' },
+  { icon: 'build', label: 'Build', command: '/kit:build' },
+  { icon: 'ship', label: 'Ship', command: '/kit:ship' },
 ];
+
+function ShipKitFeature({ pack }) {
+  return (
+    <section aria-labelledby="shipkit-heading" className="grid overflow-hidden rounded-[20px] bg-elevated xl:grid-cols-[5fr_7fr]">
+      <div className="flex flex-col items-start p-6 sm:p-8">
+        <h2 id="shipkit-heading" className="text-[34px] font-medium leading-tight tracking-[-0.035em] text-ink sm:text-[38px]">
+          ShipKit
+        </h2>
+        <p className="mb-7 mt-2 max-w-[44ch] text-secondary">
+          My workflow for building with AI. It plans, designs, builds and checks, and stops for your OK before moving on.
+        </p>
+        <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-3">
+          <CopyButton
+            text={`npx skills add ${SITE_URL}/p/${pack.slug}`}
+            label="Copy install command"
+            ariaLabel="Copy install command for ShipKit"
+            variant="primary"
+          />
+          <Link
+            href={`/p/${pack.slug}`}
+            prefetch={false}
+            className="text-[14px] text-ink underline decoration-strong underline-offset-4 transition-colors hover:decoration-accent"
+          >
+            See all {pack.skills.length} skills
+          </Link>
+        </div>
+      </div>
+      <ol className="grid grid-cols-2 gap-px bg-hairline pt-px sm:grid-cols-4 xl:pl-px xl:pt-0">
+        {STEPS.map((step) => (
+          <li key={step.label} className="step flex flex-col bg-elevated p-5 xl:pt-8">
+            <PixelIcon name={step.icon} className={`step-icon step-icon-${step.icon} mb-8 w-[72px] text-ink xl:mb-12 xl:w-[84px]`} />
+            <span className="mt-auto text-[18px] font-medium text-ink">{step.label}</span>
+            <code className="font-mono text-[12.5px] text-muted">{step.command}</code>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
 
 export default function HomePage() {
   const all = loadSkills();
-  const skills = all.map(({ slug, name, description, sourceRepo, stars, featured, topics, hasScripts }) => ({
-    slug, name, description, sourceRepo, stars, featured, topics, hasScripts,
+  const skills = all.map(({ slug, name, description, sourceRepo, stars, topics }) => ({
+    slug, name, description, sourceRepo, stars, topics,
   }));
   const repos = [...new Set(all.map((s) => s.sourceRepo).filter(Boolean))].sort();
   const topics = loadCatalog().topics || [];
-  const packs = getPacks().map((p) => ({ slug: p.slug, title: p.title, skillSlugs: p.skills.map((s) => s.slug) }));
-  const quickInstallCmd = `npx skills add ${SITE_URL}`;
+  const packs = getPacks();
+  const featured = packs.find((p) => p.slug === FEATURED_PACK);
+  const installAll = `npx skills add ${SITE_URL}`;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-6 pt-1 xl:flex-row xl:items-end xl:gap-7">
-        <div className="min-w-0 flex-1 space-y-3">
-          <h1 className="text-[36px] font-medium leading-[1.12] tracking-[-0.03em] text-ink sm:text-[48px]">
-            Agent Skills
+    <Catalog
+      skills={skills}
+      topics={topics}
+      repos={repos}
+      packs={packs.map((p) => ({ slug: p.slug, title: p.title, skillSlugs: p.skills.map((s) => s.slug) }))}
+      art={<Toolbox className="absolute bottom-14 right-4 hidden w-[290px] text-ink xl:block 2xl:right-16" />}
+      intro={(
+        <>
+          <h1 className="text-balance text-[40px] font-medium leading-[1.04] tracking-[-0.045em] text-ink sm:text-[56px] xl:text-[62px]">
+            Find a skill for the&nbsp;job
           </h1>
-          <p className="max-w-[560px] text-[15px] leading-[24px] text-secondary">
-            The agent skills I keep across projects. Open any skill to read its instructions and files, or install the whole set at once.
+          <p className="mt-4 max-w-[480px] text-pretty text-[17px] leading-[1.55] text-secondary">
+            The agent skills I keep across projects. Read the source, then install one skill or the whole set.
           </p>
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <span className="micro-label">Works with</span>
-            <div className="flex items-center gap-3 text-secondary">
-              {AGENT_ICONS.map((agent) => (
-                <span
-                  key={agent.name}
-                  title={agent.name}
-                  aria-label={agent.name}
-                  className="inline-flex items-center justify-center transition-colors hover:text-ink"
-                >
-                  {agent.icon}
-                </span>
-              ))}
-            </div>
-            <span className="text-[12px] text-muted">+ more</span>
-          </div>
-        </div>
-
-        <div
-          className="animate-enter flex w-full shrink-0 flex-col items-start gap-3.5 xl:w-[490px] xl:items-end"
-          style={{ '--enter-delay': '0ms' }}
-        >
-          <Link
-            href="/packs"
-            prefetch={false}
-            className="pressable inline-flex items-center rounded-full bg-inverted px-[18px] py-[10px] text-[13px] text-ink-inverted hover:opacity-90"
-          >
-            Browse {packs.length} Packs →
-          </Link>
-
-          <div className="flex w-full flex-col gap-2.5 rounded-[14px] bg-inverted px-5 py-[18px] text-ink-inverted">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[10px] uppercase tracking-[1px] text-ink-inverted">Quick Install</span>
-              <CopyButton
-                text={quickInstallCmd}
-                label="Copy"
-                ariaLabel="Copy quick install command"
-                variant="inverted-subtle"
-                iconOnly
-              />
-            </div>
-            <div className="overflow-hidden rounded-lg bg-[#18181b] px-3 py-[9px] font-mono text-[12px] leading-[18px] text-ink-inverted">
-              <code className="block truncate">$ {quickInstallCmd}</code>
-            </div>
-          </div>
-        </div>
+        </>
+      )}
+    >
+      {/* The side panel holds this command on large screens. */}
+      <div className="-mt-6 mb-8 flex items-center gap-3 lg:hidden">
+        <code className="min-w-0 truncate font-mono text-[13px] text-secondary">{installAll}</code>
+        <CopyButton text={installAll} ariaLabel="Copy command for all skills" iconOnly />
       </div>
-
-      <Catalog skills={skills} topics={topics} repos={repos} packs={packs} />
-    </div>
+      <div className="mb-16 space-y-16">
+        {featured && <ShipKitFeature pack={featured} />}
+        <section aria-labelledby="packs-heading">
+          <div className="mb-6 flex items-end justify-between gap-4">
+            <div>
+              <h2 id="packs-heading" className="section-title">Packs</h2>
+              <p className="mt-1 text-secondary">Install a whole set with one command.</p>
+            </div>
+            <Link
+              href="/packs"
+              prefetch={false}
+              className="shrink-0 text-[14px] text-secondary underline decoration-strong underline-offset-4 transition-colors hover:text-ink"
+            >
+              View all
+            </Link>
+          </div>
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 xl:grid-cols-5">
+            {packs.filter((p) => p !== featured).map((pack) => <PackCard key={pack.slug} pack={pack} />)}
+          </ul>
+        </section>
+      </div>
+    </Catalog>
   );
 }
