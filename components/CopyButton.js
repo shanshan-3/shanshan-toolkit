@@ -29,7 +29,7 @@ function CopyIcon() {
 
 function CheckIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <svg className="animate-pop" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <polyline
         points="20 6 9 17 4 12"
         stroke="currentColor"
@@ -67,16 +67,16 @@ export default function CopyButton({
 
   const base = iconOnly
     ? 'pressable inline-flex shrink-0 items-center justify-center border'
-    : 'pressable shrink-0 rounded-full border px-3 py-1.5 text-[10px] uppercase tracking-[1px]';
+    : 'pressable shrink-0 rounded-full border px-3.5 py-1.5 text-[13px] font-medium';
 
   const iconShape =
-    variant === 'inverted-subtle' ? 'rounded-[6px] p-1.5' : 'rounded-full px-2 py-1.5';
+    variant === 'inverted-subtle' ? 'rounded-[6px] p-1.5' : 'h-9 w-9 rounded-full';
 
   const styles =
     variant === 'primary'
-      ? 'border-inverted bg-inverted text-ink-inverted hover:opacity-90'
+      ? 'border-inverted bg-inverted text-ink-inverted hover:border-accent hover:bg-accent hover:text-ink'
       : variant === 'inverted-subtle'
-        ? 'border-[#3f3f46] bg-[#18181b] text-ink-inverted hover:border-zinc-500'
+        ? 'border-panel-line bg-panel-hover text-ink-inverted hover:border-panel-muted'
         : 'border-hairline bg-elevated text-secondary hover:border-strong hover:text-ink';
 
   return (
@@ -93,7 +93,7 @@ export default function CopyButton({
           <span className="sr-only">{done ? 'Copied' : label}</span>
         </>
       ) : (
-        done ? 'Copied' : label
+        <span key={String(done)} className={done ? 'animate-pop inline-block' : undefined}>{done ? 'Copied' : label}</span>
       )}
     </button>
   );

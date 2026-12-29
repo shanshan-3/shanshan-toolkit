@@ -15,7 +15,7 @@ export default function DownloadButton({ raw, filename = 'SKILL.md', label = 'Do
       type="button"
       onClick={download}
       aria-label={label}
-      className="pressable shrink-0 rounded-full border border-hairline bg-elevated px-3 py-1.5 text-[10px] uppercase tracking-[1px] text-secondary hover:border-strong hover:text-ink"
+      className="pressable shrink-0 rounded-full border border-hairline bg-elevated px-3.5 py-1.5 text-[13px] text-secondary hover:border-strong hover:text-ink"
     >
       {label}
     </button>
