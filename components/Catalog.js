@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { slugifyTopic } from '../lib/topics';
 import { SEARCH_INPUT_ATTR } from '../lib/search-input';
@@ -68,6 +68,13 @@ function groupSkills(visible, sizes) {
 
 function SkillGroup({ name, skills, showAll }) {
   const [open, setOpen] = useState(false);
+  const listRef = useRef(null);
+
+  // The "Show all" button is gone once open, so hand focus to the first skill it revealed.
+  useEffect(() => {
+    if (open) listRef.current?.children[PREVIEW_COUNT]?.querySelector('a')?.focus({ preventScroll: true });
+  }, [open]);
+
   const all = open || showAll || skills.length <= PREVIEW_COUNT;
   const shown = all ? skills : skills.slice(0, PREVIEW_COUNT);
   const isRepo = name !== LOCAL && name !== SINGLES;
@@ -92,7 +99,7 @@ function SkillGroup({ name, skills, showAll }) {
         </p>
       </div>
       <div>
-        <ul className="-mx-3 -my-2.5 grid gap-x-3 md:grid-cols-2">
+        <ul ref={listRef} className="-mx-3 -my-2.5 grid gap-x-3 md:grid-cols-2">
           {shown.map((skill, i) => (
             <li
               key={skill.slug}

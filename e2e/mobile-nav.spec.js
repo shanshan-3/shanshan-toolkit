@@ -96,3 +96,31 @@ test('drawer can reopen after its closing animation, with reduced motion too', a
     }
   }
 });
+
+test('drawer takes keyboard focus, keeps it, and gives it back', async ({ page }) => {
+  await page.goto('/');
+  const openBtn = page.getByRole('button', { name: 'Open navigation menu' });
+  const dialog = page.getByRole('dialog', { name: 'Navigation menu' });
+  await openBtn.focus();
+  await page.keyboard.press('Enter');
+  await expect(dialog.getByRole('button', { name: 'Close navigation menu' })).toBeFocused();
+
+  const first = dialog.getByRole('link', { name: 'shanshan toolkit home' });
+  const last = dialog.getByRole('link', { name: 'shanshan.dev' });
+  await last.focus();
+  await page.keyboard.press('Tab');
+  await expect(first).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(last).toBeFocused();
+
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(openBtn).toBeFocused();
+});
+
+test('long install commands can be scrolled from the keyboard', async ({ page }) => {
+  for (const path of ['/p/mobile-expo', '/skills/skills/animate-expo']) {
+    await page.goto(path);
+    await expect(page.locator('main code', { hasText: 'npx skills add' }).first()).toHaveAttribute('tabindex', '0');
+  }
+});

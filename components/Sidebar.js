@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import CopyButton from './CopyButton';
@@ -133,6 +133,9 @@ function SidebarFooter() {
 export default function Sidebar({ counts, topics }) {
   const pathname = usePathname() || '/';
   const [drawer, setDrawer] = useState('closed'); // closed | open | closing
+  const triggerRef = useRef(null);
+  const dialogRef = useRef(null);
+  const closeRef = useRef(null);
   const drawerOpen = drawer === 'open';
   const closeDrawer = () => setDrawer((state) => (state === 'open' ? 'closing' : state));
 
@@ -150,14 +153,25 @@ export default function Sidebar({ counts, topics }) {
     if (!drawerOpen) return undefined;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    closeRef.current?.focus({ preventScroll: true });
 
     function onKeyDown(e) {
       if (e.key === 'Escape') closeDrawer();
+      // Zero rects means the drawer is hidden at desktop width; leave Tab alone there.
+      if (e.key !== 'Tab' || !dialogRef.current?.getClientRects().length) return;
+      const items = dialogRef.current.querySelectorAll('a[href], button');
+      const first = items[0];
+      const last = items[items.length - 1];
+      const inside = dialogRef.current.contains(document.activeElement);
+      if (inside && document.activeElement !== (e.shiftKey ? first : last)) return;
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
     }
     window.addEventListener('keydown', onKeyDown);
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
+      triggerRef.current?.focus({ preventScroll: true });
     };
   }, [drawerOpen]);
 
@@ -167,6 +181,7 @@ export default function Sidebar({ counts, topics }) {
       <header className="sticky top-0 z-30 -mx-4 mb-1 flex h-14 items-center justify-between bg-panel px-4 text-white sm:-mx-5 sm:px-5 lg:hidden">
         <div className="flex items-center gap-2.5">
           <button
+            ref={triggerRef}
             type="button"
             onClick={() => setDrawer('open')}
             aria-label="Open navigation menu"
@@ -184,7 +199,7 @@ export default function Sidebar({ counts, topics }) {
 
       {/* Mobile slide-over left sidebar (matches desktop sidebar) */}
       {drawer !== 'closed' && (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation menu">
+        <div ref={dialogRef} className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation menu">
           <div
             aria-hidden="true"
             onClick={() => closeDrawer()}
@@ -202,6 +217,7 @@ export default function Sidebar({ counts, topics }) {
               <div className="flex items-center justify-between pl-3">
                 <BrandWordmark onClick={() => closeDrawer()} />
                 <button
+                  ref={closeRef}
                   type="button"
                   onClick={() => closeDrawer()}
                   aria-label="Close navigation menu"
